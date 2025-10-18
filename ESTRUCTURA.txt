@@ -1,0 +1,68 @@
+ESTRUCTURA DEL PROYECTO - Sistema de Gestion de Tareas (MVC)
+===============================================================================
+
+task-manager/
+│
+├── app/
+│   ├── config/
+│   │   ├── config.php              (Configuracion general)
+│   │   └── database.php            (Conexion a BD)
+│   │
+│   ├── controllers/
+│   │   ├── AuthController.php      (Login/Logout)
+│   │   ├── DashboardController.php (Dashboard)
+│   │   ├── TaskController.php      (CRUD Tareas)
+│   │   └── UserController.php      (CRUD Usuarios)
+│   │
+│   ├── models/
+│   │   ├── Task.php                (Modelo de Tarea)
+│   │   └── User.php                (Modelo de Usuario)
+│   │
+│   └── views/
+│       ├── auth/
+│       │   └── login.php           (Pagina de login)
+│       ├── dashboard/
+│       │   └── index.php           (Dashboard principal)
+│       ├── layouts/
+│       │   └── navbar.php          (Barra de navegacion)
+│       ├── tasks/
+│       │   ├── index.php           (Listado de tareas)
+│       │   └── view.php            (Detalles de tarea)
+│       └── users/
+│           ├── index.php           (Listado de usuarios)
+│           └── view.php            (Detalles de usuario)
+│
+├── public/
+│   ├── css/
+│   │   └── style.css               (Estilos personalizados)
+│   ├── js/
+│   │   ├── tasks.js                (AJAX para tareas)
+│   │   └── users.js                (AJAX para usuarios)
+│   ├── .htaccess                   (Config Apache)
+│   └── index.php                   (Front Controller)
+│
+├── api/
+│   └── index.php                   (API REST)
+│
+├── database/
+│   └── schema.sql                  (Base de datos)
+│
+├── .htaccess
+├── GESTOR.bat                     (Instalador Windows)
+└── api-test-examples.txt
+
+===============================================================================
+TECNOLOGIAS
+===============================================================================
+Backend:  PHP 7.4+, MySQL, Apache, PDO
+Frontend: HTML5, CSS3, Bootstrap 5, JavaScript, jQuery
+Patron:   MVC
+
+===============================================================================
+URL DE ACCESO
+===============================================================================
+Aplicacion: http://localhost/task-manager
+Login:      admin@taskmanager.com / admin123
+
+===============================================================================
+

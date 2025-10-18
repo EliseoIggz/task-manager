@@ -1,0 +1,16 @@
+# Configuración para Apache
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Redireccionar al front controller si el archivo no existe
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# Evitar listado de directorios
+Options -Indexes
+
+# Configuración de charset
+AddDefaultCharset UTF-8
+

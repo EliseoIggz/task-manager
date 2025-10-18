@@ -1,0 +1,231 @@
+═══════════════════════════════════════════════════════════════════════════════
+    PRUEBAS DE LA API - Sistema de Gestión de Tareas
+    Usando PowerShell (sin necesidad de instalar Postman Desktop)
+═══════════════════════════════════════════════════════════════════════════════
+
+NOTA: Dado que el proyecto está en un servidor local , usar Postman 
+Web no funciona por restricciones de seguridad del navegador. Para evitar tener 
+que instalar Postman Desktop, se pueden hacer las pruebas directamente desde 
+PowerShell.
+
+═══════════════════════════════════════════════════════════════════════════════
+ANTES DE EMPEZAR
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Abre PowerShell
+2. Asegúrate de que Apache y MySQL estén corriendo
+3. Copia y pega los comandos tal como están
+
+═══════════════════════════════════════════════════════════════════════════════
+1. LOGIN
+═══════════════════════════════════════════════════════════════════════════════
+
+Este paso es OBLIGATORIO antes de hacer cualquier otra petición.
+
+$session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+$body = @{ email = "admin@taskmanager.com"; password = "admin123" } | ConvertTo-Json
+$response = Invoke-WebRequest -Uri "http://localhost/task-manager/api/login" -Method POST -Body $body -ContentType "application/json" -SessionVariable session
+$response.Content | ConvertFrom-Json | ConvertTo-Json
+
+Respuesta esperada:
+{
+    "success": true,
+    "message": "Login exitoso",
+    "data": {
+        "id": 1,
+        "email": "admin@taskmanager.com",
+        "nombre": "Administrador",
+        "apellidos": "Sistema"
+    }
+}
+
+Nota: La variable $session guarda la cookie de sesión para usar en las demás peticiones.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+2. LISTAR USUARIOS
+═══════════════════════════════════════════════════════════════════════════════
+
+$response = Invoke-WebRequest -Uri "http://localhost/task-manager/api/users" -Method GET -WebSession $session
+$response.Content | ConvertFrom-Json | ConvertTo-Json -Depth 5
+
+Respuesta esperada:
+{
+    "success": true,
+    "data": [
+        {
+            "id": 1,
+            "email": "admin@taskmanager.com",
+            "nombre": "Administrador",
+            "apellidos": "Sistema",
+            "created_at": "2025-10-17 10:00:00"
+        }
+    ]
+}
+
+
+═══════════════════════════════════════════════════════════════════════════════
+3. LISTAR TODAS LAS TAREAS
+═══════════════════════════════════════════════════════════════════════════════
+
+$response = Invoke-WebRequest -Uri "http://localhost/task-manager/api/tasks" -Method GET -WebSession $session
+$response.Content | ConvertFrom-Json | ConvertTo-Json -Depth 5
+
+Respuesta esperada:
+{
+    "success": true,
+    "data": [
+        {
+            "id": 1,
+            "user_id": 1,
+            "nombre": "Configurar proyecto",
+            "descripcion": "Configurar el entorno de desarrollo",
+            "fecha_inicio": "2025-10-17 09:00:00",
+            "fecha_fin": "2025-10-17 17:00:00",
+            "completada": 1,
+            "usuario_nombre": "Administrador",
+            "usuario_apellidos": "Sistema",
+            "usuario_email": "admin@taskmanager.com"
+        }
+    ]
+}
+
+
+═══════════════════════════════════════════════════════════════════════════════
+4. OBTENER UNA TAREA ESPECÍFICA
+═══════════════════════════════════════════════════════════════════════════════
+
+Cambia el número "1" al final de la URL por el ID de la tarea que quieras ver.
+
+$response = Invoke-WebRequest -Uri "http://localhost/task-manager/api/tasks/1" -Method GET -WebSession $session
+$response.Content | ConvertFrom-Json | ConvertTo-Json -Depth 5
+
+Respuesta esperada:
+{
+    "success": true,
+    "data": {
+        "id": 1,
+        "user_id": 1,
+        "nombre": "Configurar proyecto",
+        "descripcion": "Configurar el entorno de desarrollo",
+        "fecha_inicio": "2025-10-17 09:00:00",
+        "fecha_fin": "2025-10-17 17:00:00",
+        "completada": 1
+    }
+}
+
+
+═══════════════════════════════════════════════════════════════════════════════
+5. CREAR NUEVA TAREA
+═══════════════════════════════════════════════════════════════════════════════
+
+$body = @{
+    user_id = 1
+    nombre = "Tarea de prueba"
+    descripcion = "Esta es una tarea creada desde PowerShell"
+    fecha_inicio = "2025-10-20 10:00:00"
+    fecha_fin = "2025-10-20 18:00:00"
+    completada = 0
+} | ConvertTo-Json
+
+$response = Invoke-WebRequest -Uri "http://localhost/task-manager/api/tasks" -Method POST -Body $body -ContentType "application/json" -WebSession $session
+$response.Content | ConvertFrom-Json | ConvertTo-Json
+
+Respuesta esperada:
+{
+    "success": true,
+    "message": "Tarea creada correctamente",
+    "data": {
+        "id": 4
+    }
+}
+
+Nota: Guarda el ID que te devuelve para usar en las siguientes pruebas.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+6. ACTUALIZAR TAREA
+═══════════════════════════════════════════════════════════════════════════════
+
+Cambia el "4" al final de la URL por el ID de la tarea que creaste.
+
+$body = @{
+    user_id = 1
+    nombre = "Tarea actualizada"
+    descripcion = "Descripción modificada desde PowerShell"
+    fecha_inicio = "2025-10-20 10:00:00"
+    fecha_fin = "2025-10-21 20:00:00"
+    completada = 1
+} | ConvertTo-Json
+
+$response = Invoke-WebRequest -Uri "http://localhost/task-manager/api/tasks/4" -Method PUT -Body $body -ContentType "application/json" -WebSession $session
+$response.Content | ConvertFrom-Json | ConvertTo-Json
+
+Respuesta esperada:
+{
+    "success": true,
+    "message": "Tarea actualizada correctamente"
+}
+
+
+═══════════════════════════════════════════════════════════════════════════════
+7. ELIMINAR TAREA
+═══════════════════════════════════════════════════════════════════════════════
+
+Cambia el "4" al final de la URL por el ID de la tarea que quieras eliminar.
+
+$response = Invoke-WebRequest -Uri "http://localhost/task-manager/api/tasks/4" -Method DELETE -WebSession $session
+$response.Content | ConvertFrom-Json | ConvertTo-Json
+
+Respuesta esperada:
+{
+    "success": true,
+    "message": "Tarea eliminada correctamente"
+}
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ERRORES COMUNES
+═══════════════════════════════════════════════════════════════════════════════
+
+Error: "No autorizado"
+Solución: Vuelve a ejecutar el paso 1 (LOGIN)
+
+Error: "Could not connect to the server"
+Solución: Verifica que Apache esté corriendo
+
+Error: "Endpoint no encontrado"
+Solución: Revisa que la URL esté escrita correctamente
+
+Error: "Tarea no encontrada"
+Solución: El ID que pusiste no existe, verifica con "Listar tareas"
+
+
+═══════════════════════════════════════════════════════════════════════════════
+FLUJO COMPLETO DE PRUEBA
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Ejecuta el LOGIN (guarda la sesión)
+2. Lista las tareas existentes
+3. Crea una nueva tarea (anota el ID que te devuelve)
+4. Lista las tareas de nuevo (verás la nueva)
+5. Obtén la tarea específica por ID
+6. Actualiza la tarea
+7. Lista las tareas (verás los cambios)
+8. Elimina la tarea
+9. Lista las tareas (ya no aparecerá)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+NOTAS TÉCNICAS
+═══════════════════════════════════════════════════════════════════════════════
+
+- La autenticación se mantiene mediante cookies de sesión
+- Todas las peticiones (excepto login) requieren estar autenticado
+- Las fechas deben estar en formato: YYYY-MM-DD HH:MM:SS
+- El campo "completada" acepta: 0 (pendiente) o 1 (completada)
+- Los métodos HTTP: GET (obtener), POST (crear), PUT (actualizar), DELETE (eliminar)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+

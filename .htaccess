@@ -1,0 +1,12 @@
+# Redirigir todo al directorio public (excepto API)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # NO redirigir las peticiones a la API
+    RewriteCond %{REQUEST_URI} !^/task-manager/api/
+    RewriteRule ^$ public/ [L]
+    
+    RewriteCond %{REQUEST_URI} !^/task-manager/api/
+    RewriteRule (.*) public/$1 [L]
+</IfModule>
+
